@@ -8,7 +8,7 @@ const loaders = {
   es: () => import('./languages/es'),
   fr: () => import('./languages/fr'),
   ja: () => import('./languages/ja'),
-  'zh-hans': () => import('./languages/zh-hans')
+  'zh-hans': () => import('./languages/zh-hans'),
 };
 
 async function loadDictionaryAsync(

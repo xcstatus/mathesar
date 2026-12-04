@@ -1,6 +1,6 @@
 # Translators:
 # Timo Z, 2026
-# 
+#
 #, fuzzy
 msgid ""
 msgstr ""
