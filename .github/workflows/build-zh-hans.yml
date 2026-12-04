@@ -1,0 +1,55 @@
+name: Build Mathesar Simplified Chinese
+
+on:
+  push:
+    branches:
+      - release/0.12.0-zh-hans
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build linux/${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      IMAGE: mathesar:0.12.0-zh-hans
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Build production image
+        run: docker build --platform "linux/$ARCH" --target production --tag "$IMAGE" .
+
+      - name: Verify compiled Simplified Chinese translations
+        run: |
+          docker run --rm --entrypoint bash "$IMAGE" -ec '
+            test -s translations/zh-hans/LC_MESSAGES/django.mo
+            test -n "$(find mathesar/static/mathesar -name "zh-hans-*.js" -print -quit)"
+          '
+
+      - name: Export Docker image
+        run: docker save "$IMAGE" | gzip -1 > "mathesar-0.12.0-zh-hans-linux-$ARCH.tar.gz"
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: mathesar-0.12.0-zh-hans-linux-${{ matrix.arch }}
+          path: mathesar-0.12.0-zh-hans-linux-${{ matrix.arch }}.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
